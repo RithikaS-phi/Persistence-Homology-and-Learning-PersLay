@@ -1,29 +1,42 @@
+
 # Persistence Homology and Learning with PersLay
 
 This project reproduces experiments from the PersLay paper and explores extensions to dynamical systems using persistent homology and neural networks.
 
-PersLay learns vector representations of persistence diagrams, allowing topological information to be used in machine-learning tasks.
+PersLay is a neural network layer that learns vector representations of persistence diagrams. This project applies PersLay to regression and classification tasks involving Lorenz and Rössler dynamical systems, alongside the ORBIT5K benchmark.
 
-## Project structure
+## Project Structure
 
 ```text
 Persistence-Homology-and-Learning-PersLay/
-├── data/                         # Generated datasets and persistence diagrams
+│
+├── data/
+│   └── .gitkeep
+│
 ├── results/
-│   └── figures/                  # Generated visualizations
+│   ├── figures/
+│   └── .gitkeep
+│
+├── Paper/
+│   └── ...
+│
 ├── src/
 │   └── persistence_homology_and_learning_perslay/
-│       ├── 01_data_generation.py
-│       ├── 02_persistence_diagram.py
-│       ├── 03_train_perslay_regression.py
-│       ├── 04_train_perslay_classification.py
+│       ├── data_generation.py
+│       ├── compute_persistence.py
+│       ├── train_perslay_regression.py
+│       ├── train_perslay_classification.py
 │       ├── generate_orbit5k.py
-│       └── train_test_orbit5k.py
+│       └── train_perslay_orbit5k.py
+│
 ├── tests/
+│
 ├── third_party/
-│   └── perslay/                  # PersLay implementation (Git submodule)
+│   └── perslay/
+│
 ├── pyproject.toml
 ├── uv.lock
+├── .gitignore
 └── README.md
 ```
 
@@ -31,46 +44,45 @@ Persistence-Homology-and-Learning-PersLay/
 
 - Python >= 3.11 and < 3.14
 - [uv](https://docs.astral.sh/uv/)
-- NVIDIA GPU with compatible drivers for GPU acceleration (optional)
+- NVIDIA GPU (optional)
 
-Main dependencies include TensorFlow, GUDHI, NumPy, SciPy, scikit-learn and Matplotlib.
+Main dependencies:
+
+- TensorFlow
+- GUDHI
+- NumPy
+- SciPy
+- scikit-learn
+- Matplotlib
 
 ## Installation
 
-Clone the repository and its PersLay submodule:
+Clone the repository with its submodules:
 
 ```bash
 git clone --recurse-submodules https://github.com/RithikaS-phi/Persistence-Homology-and-Learning-PersLay.git
-
 cd Persistence-Homology-and-Learning-PersLay
 ```
 
-If the repository was cloned without submodules:
-
-```bash
-git submodule update --init --recursive
-```
-
-Install the project dependencies:
+Install the dependencies:
 
 ```bash
 uv sync --locked
 ```
 
-## Experiments
+## ORBIT5K Experiment
 
-### 1. ORBIT5K classification
+The ORBIT5K dataset contains five classes of dynamical systems with parameter values:
 
-This experiment uses the ORBIT5K dynamical system dataset.
+```python
+[2.5, 3.5, 4.0, 4.1, 4.3]
+```
 
-**Dataset generation**
+Each class contains 1,000 orbits, giving 5,000 orbits in total. Each orbit contains 1,000 points.
 
-- Five parameter classes: 2.5, 3.5, 4.0, 4.1 and 4.3.
-- 1,000 orbits per class (5,000 total).
-- 1,000 points per orbit.
-- Alpha Complex persistence diagrams in dimensions H0 and H1.
+Persistence diagrams are computed using Alpha Complexes for H0 and H1.
 
-Generate the persistence diagrams:
+### Generate persistence diagrams
 
 ```bash
 uv run python src/persistence_homology_and_learning_perslay/generate_orbit5k.py
@@ -82,112 +94,170 @@ Output:
 data/orbit5k_diagrams.npz
 ```
 
-**Training and evaluation**
+### Train and evaluate PersLay
 
 ```bash
-uv run python src/persistence_homology_and_learning_perslay/train_test_orbit5k.py
+uv run python src/persistence_homology_and_learning_perslay/train_perslay_orbit5k.py
 ```
 
-The PersLay model uses separate H0 and H1 channels and a neural-network classifier.
-
-Current experiment settings:
+The experiment uses:
 
 - 300 epochs
-- Batch size: 128
+- Batch size of 128
 - 10 random train/test splits
-- Test fraction: 30%
+- 30% test data
 
-The script reports mean training accuracy, mean test accuracy and standard deviation of test accuracy.
+The script reports mean training accuracy, mean test accuracy, and standard deviation of test accuracy.
 
-Results are saved in:
+Outputs:
 
 ```text
 results/orbit5k_results.npz
 results/orbit5k_results_partial.npz
 ```
 
-### 2. Lorenz and Rössler dynamical systems
+## Lorenz and Rössler Experiments
 
-These experiments investigate whether persistence diagrams can represent and distinguish dynamical systems.
+This part investigates whether persistence diagrams can represent the behaviour of chaotic dynamical systems and whether PersLay can learn their parameters and distinguish between the systems.
 
-**Step 1: Generate trajectories**
+### 1. Generate dynamical systems
+
+Generate Lorenz and Rössler trajectories:
 
 ```bash
-uv run python src/persistence_homology_and_learning_perslay/01_data_generation.py
+uv run python src/persistence_homology_and_learning_perslay/data_generation.py
 ```
 
-The script generates:
+**Lorenz system**
 
-- Lorenz trajectories with varying rho values from 26 to 40.
-- Rössler trajectories with varying c values from 5 to 6.
-- 100 parameter values per system.
+- Varying parameter: rho
+- Range: 26–40
+- Number of parameter values: 100
+- Fixed parameters: sigma = 10, beta = 8/3
 
-Generated datasets:
+**Rössler system**
+
+- Varying parameter: c
+- Range: 5–6
+- Number of parameter values: 100
+- Fixed parameters: a = 0.2, b = 0.2
+
+Each trajectory contains 4,001 points after transient removal.
+
+Outputs:
 
 ```text
 data/lorenz_rho_dataset.npz
 data/rossler_c_dataset.npz
+
+results/figures/lorenz_3d_attractors.png
+results/figures/rossler_3d_attractors.png
 ```
 
-**Step 2: Compute persistence diagrams**
+### 2. Compute persistence diagrams
+
+Compute H0 and H1 persistence diagrams from sampled 3D point clouds:
 
 ```bash
-uv run python src/persistence_homology_and_learning_perslay/02_persistence_diagram.py
+uv run python src/persistence_homology_and_learning_perslay/compute_persistence.py
 ```
 
-The script computes H0 and H1 persistence diagrams from sampled three-dimensional point clouds.
+The script samples 150 points from each trajectory and computes persistence using Vietoris–Rips complexes.
 
 Outputs:
 
 ```text
 data/lorenz_rho_h0_h1_direct.npz
 data/rossler_c_h0_h1_direct.npz
+
+results/figures/lorenz_point_clouds.png
+results/figures/lorenz_persistence_diagrams.png
+results/figures/rossler_point_clouds.png
+results/figures/rossler_persistence_diagrams.png
 ```
 
-**Step 3: Train PersLay regression models**
+### 3. PersLay regression
+
+Train PersLay to predict the varying system parameters:
+
+- Lorenz: predict rho
+- Rössler: predict c
+
+The experiment compares three configurations:
+
+- H0 only
+- H1 only
+- H0 + H1
+
+Run:
 
 ```bash
-uv run python src/persistence_homology_and_learning_perslay/03_train_perslay_regression.py
+uv run python src/persistence_homology_and_learning_perslay/train_perslay_regression.py
 ```
 
-The regression experiments predict the system parameter (rho or c) using:
+Evaluation metrics:
 
-- H0 persistence diagrams
-- H1 persistence diagrams
-- Combined H0 and H1 diagrams
+- Mean Absolute Error (MAE)
+- Root Mean Squared Error (RMSE)
+- R² score
+- Mean baseline performance
 
-Outputs include prediction metrics and trained model weights in the `data/` directory.
+Outputs:
 
-**Step 4: Train PersLay classification models**
+```text
+data/perslay_lorenz_results.npz
+data/perslay_rossler_results.npz
+```
+
+### 4. PersLay classification
+
+Train PersLay to distinguish between Lorenz and Rössler systems.
+
+Class labels:
+
+- 0: Lorenz
+- 1: Rössler
+
+The experiment compares H0, H1, and H0 + H1 configurations.
+
+Run:
 
 ```bash
-uv run python src/persistence_homology_and_learning_perslay/04_train_perslay_classification.py
+uv run python src/persistence_homology_and_learning_perslay/train_perslay_classification.py
 ```
 
-This experiment distinguishes Lorenz trajectories from Rössler trajectories using their persistence diagrams.
+Evaluation metrics:
 
-The models are evaluated using H0, H1 and combined H0/H1 information.
+- Accuracy
+- Precision
+- Recall
+- F1-score
+- ROC-AUC
+- Confusion matrix
 
-Classification metrics and model weights are saved in the `data/` directory.
+Output:
+
+```text
+data/perslay_classification_results.npz
+```
 
 ## Visualizations
 
-Generated figures are stored in:
+The project generates:
+
+- 3D Lorenz and Rössler attractors
+- Sampled 3D point clouds
+- H0 and H1 persistence diagrams
+
+All figures are saved in:
 
 ```text
 results/figures/
 ```
 
-They include:
+## Running Tests
 
-- Lorenz and Rössler attractors
-- Three-dimensional point clouds
-- Persistence diagrams
-- Time evolution of trajectories
-
-## Running tests
-
-Run the test suite with:
+Run the test suite:
 
 ```bash
 uv run pytest
@@ -195,11 +265,17 @@ uv run pytest
 
 ## Notes
 
-- Generated datasets, persistence diagrams and model weights are not included in the repository. Run the corresponding scripts to generate them.
-- The PersLay implementation is included as a Git submodule under `third_party/perslay`.
-- GPU acceleration depends on the local NVIDIA driver and CUDA compatibility. TensorFlow may use the CPU when a compatible GPU is unavailable.
-- The ORBIT5K implementation currently uses 10 random splits; this should not be confused with the 100-run evaluation reported in the reference paper.
+- Generated datasets, persistence diagrams, and experiment results are not tracked by Git.
+- The PersLay implementation is included as a Git submodule under `third_party/`.
+- The experiments use random seed 42 for reproducibility.
+- Regression uses grouped train/validation/test splits based on parameter IDs.
+- Classification uses stratified train/validation/test splits.
+- GPU execution depends on compatibility between the NVIDIA driver, CUDA libraries, and TensorFlow.
 
 ## Reference
 
-Carrière, M., Cuturi, M. and Oudot, S. (2020). *PersLay: A Neural Network Layer for Persistence Diagrams and New Graph Topological Signatures.*
+Carrière, M., Cuturi, M., and Oudot, S. (2020).
+
+*PersLay: A Neural Network Layer for Persistence Diagrams and New Graph Topological Signatures.*
+
+International Conference on Artificial Intelligence and Statistics (AISTATS).
