@@ -1,7 +1,6 @@
-
 # Persistence Homology and Learning with PersLay
 
-This project reproduces experiments from the PersLay paper and explores extensions to dynamical systems using persistent homology and neural networks.
+This project reproduces experiments from the PersLay paper and explores applications of persistent homology and neural networks to dynamical systems.
 
 PersLay is a neural network layer that learns vector representations of persistence diagrams. This project applies PersLay to regression and classification tasks involving Lorenz and Rössler dynamical systems, alongside the ORBIT5K benchmark.
 
@@ -11,11 +10,18 @@ PersLay is a neural network layer that learns vector representations of persiste
 Persistence-Homology-and-Learning-PersLay/
 │
 ├── data/
-│   └── .gitkeep
+│   ├── lorenz_rho_dataset.npz
+│   ├── lorenz_rho_h0_h1_direct.npz
+│   ├── rossler_c_dataset.npz
+│   ├── rossler_c_h0_h1_direct.npz
+│   ├── orbit5k.npz
+│   ├── orbit5k_diagrams.npz
+│   └── ...
 │
 ├── results/
 │   ├── figures/
-│   └── .gitkeep
+│   ├── orbit5k_results.npz
+│   └── ...
 │
 ├── Paper/
 │   └── ...
@@ -82,7 +88,7 @@ Each class contains 1,000 orbits, giving 5,000 orbits in total. Each orbit conta
 
 Persistence diagrams are computed using Alpha Complexes for H0 and H1.
 
-### Generate persistence diagrams
+### 1. Generate the dataset and persistence diagrams
 
 ```bash
 uv run python src/persistence_homology_and_learning_perslay/generate_orbit5k.py
@@ -91,10 +97,11 @@ uv run python src/persistence_homology_and_learning_perslay/generate_orbit5k.py
 Output:
 
 ```text
+data/orbit5k.npz
 data/orbit5k_diagrams.npz
 ```
 
-### Train and evaluate PersLay
+### 2. Train and evaluate PersLay
 
 ```bash
 uv run python src/persistence_homology_and_learning_perslay/train_perslay_orbit5k.py
@@ -106,14 +113,14 @@ The experiment uses:
 - Batch size of 128
 - 10 random train/test splits
 - 30% test data
+- H0 and H1 persistence information
 
-The script reports mean training accuracy, mean test accuracy, and standard deviation of test accuracy.
+The script evaluates classification performance across the random splits and reports mean training accuracy, mean test accuracy, and standard deviation of test accuracy.
 
-Outputs:
+Output:
 
 ```text
 results/orbit5k_results.npz
-results/orbit5k_results_partial.npz
 ```
 
 ## Lorenz and Rössler Experiments
@@ -249,7 +256,7 @@ The project generates:
 - Sampled 3D point clouds
 - H0 and H1 persistence diagrams
 
-All figures are saved in:
+Figures are saved in:
 
 ```text
 results/figures/
@@ -265,12 +272,13 @@ uv run pytest
 
 ## Notes
 
-- Generated datasets, persistence diagrams, and experiment results are not tracked by Git.
+- Generated datasets, persistence diagrams, and experiment results are stored in the repository.
 - The PersLay implementation is included as a Git submodule under `third_party/`.
-- The experiments use random seed 42 for reproducibility.
-- Regression uses grouped train/validation/test splits based on parameter IDs.
-- Classification uses stratified train/validation/test splits.
+- Random seed 42 is used where applicable for reproducibility.
+- Regression uses grouped data splits based on parameter IDs.
+- Classification uses stratified data splits.
 - GPU execution depends on compatibility between the NVIDIA driver, CUDA libraries, and TensorFlow.
+- The ORBIT5K training script uses eager execution to avoid TensorFlow/XLA compatibility issues with the PersLay implementation.
 
 ## Reference
 
