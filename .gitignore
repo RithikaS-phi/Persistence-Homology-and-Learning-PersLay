@@ -24,3 +24,6 @@ results/*.npz
 # Logs and temporary files
 *.log
 .DS_Store
+
+# Tests
+tests/
