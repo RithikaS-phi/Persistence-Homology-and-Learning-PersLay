@@ -1,8 +1,8 @@
 # Persistence Homology and Learning with PersLay
 
-This project reproduces experiments from the PersLay paper and explores applications of persistent homology and neural networks to dynamical systems.
+This project reproduces experiments from the PersLay paper and explores applications of persistent homology to dynamical systems.
 
-PersLay is a neural network layer that learns vector representations of persistence diagrams. This project applies PersLay to regression and classification tasks involving Lorenz and Rössler dynamical systems, alongside the ORBIT5K benchmark.
+PersLay is a neural network layer that learns vector representations of persistence diagrams. This project applies PersLay to regression and classification tasks involving Lorenz and Rössler dynamical systems.
 
 ## Project Structure
 
@@ -34,8 +34,6 @@ Persistence-Homology-and-Learning-PersLay/
 │       ├── train_perslay_classification.py
 │       ├── generate_orbit5k.py
 │       └── train_perslay_orbit5k.py
-│
-├── tests/
 │
 ├── third_party/
 │   └── perslay/
@@ -94,7 +92,7 @@ Persistence diagrams are computed using Alpha Complexes for H0 and H1.
 uv run python src/persistence_homology_and_learning_perslay/generate_orbit5k.py
 ```
 
-Output:
+Outputs:
 
 ```text
 data/orbit5k.npz
@@ -262,23 +260,11 @@ Figures are saved in:
 results/figures/
 ```
 
-## Running Tests
-
-Run the test suite:
-
-```bash
-uv run pytest
-```
-
 ## Notes
 
 - Generated datasets, persistence diagrams, and experiment results are stored in the repository.
 - The PersLay implementation is included as a Git submodule under `third_party/`.
-- Random seed 42 is used where applicable for reproducibility.
-- Regression uses grouped data splits based on parameter IDs.
-- Classification uses stratified data splits.
 - GPU execution depends on compatibility between the NVIDIA driver, CUDA libraries, and TensorFlow.
-- The ORBIT5K training script uses eager execution to avoid TensorFlow/XLA compatibility issues with the PersLay implementation.
 
 ## Reference
 
