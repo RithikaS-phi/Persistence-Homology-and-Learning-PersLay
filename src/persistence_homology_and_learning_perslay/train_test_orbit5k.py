@@ -9,20 +9,12 @@ from sklearn.model_selection import ShuffleSplit
 from perslay.perslay import PerslayModel
 
 
-# --------------------------------------------------
-# Reproducibility
-# --------------------------------------------------
-
 SEED = 42
 
 random.seed(SEED)
 np.random.seed(SEED)
 tf.random.set_seed(SEED)
 
-
-# --------------------------------------------------
-# Experiment settings
-# --------------------------------------------------
 
 EPOCHS = 300
 BATCH_SIZE = 128
@@ -35,10 +27,6 @@ DATA_FILE = ROOT / "data" / "orbit5k_diagrams.npz"
 RESULTS_DIR = ROOT / "results"
 RESULTS_DIR.mkdir(parents=True, exist_ok=True)
 
-
-# --------------------------------------------------
-# Load persistence diagrams
-# --------------------------------------------------
 
 data = np.load(DATA_FILE)
 
@@ -53,11 +41,6 @@ y = data["y"].astype(np.int32)
 print("Dataset loaded:", len(y), "samples")
 print("Classes:", np.unique(y, return_counts=True))
 
-
-# --------------------------------------------------
-# prom(500): retain the 500 points farthest
-# from the diagonal in each diagram
-# --------------------------------------------------
 
 def prominent_diagrams(diagrams, lengths, k=500):
     """
@@ -115,10 +98,6 @@ F = np.empty((len(y), 0), dtype=np.float32)
 # One-hot labels
 L = np.eye(5, dtype=np.float32)[y]
 
-
-# --------------------------------------------------
-# Preprocessing
-# --------------------------------------------------
 
 def normalize_diagrams_for_split(D0_arr, D1_arr, train_idx):
 
@@ -180,12 +159,6 @@ def normalize_diagrams_for_split(D0_arr, D1_arr, train_idx):
 
     return D0, D1
 
-
-# --------------------------------------------------
-# PersLay configuration
-# Pm(25, 25, 10, top-5)
-# --------------------------------------------------
-
 plp = {}
 
 plp["pweight"] = "grid"
@@ -227,10 +200,6 @@ perslay_parameters = [
 ]
 
 
-# --------------------------------------------------
-# Model
-# --------------------------------------------------
-
 def create_model():
 
     rho = tf.keras.Sequential([
@@ -264,10 +233,6 @@ def create_model():
 
     return model
 
-
-# --------------------------------------------------
-# 100 independent 70/30 splits
-# --------------------------------------------------
 
 splitter = ShuffleSplit(
     n_splits=N_SPLITS,
@@ -347,11 +312,6 @@ for split_number, (train_idx, test_idx) in enumerate(
         train_accuracies=np.asarray(train_accuracies),
         test_accuracies=np.asarray(test_accuracies),
     )
-
-
-# --------------------------------------------------
-# Final results
-# --------------------------------------------------
 
 mean_train = np.mean(train_accuracies)
 mean_test = np.mean(test_accuracies)

@@ -1,9 +1,26 @@
-# Python cache
+
+# Python
 __pycache__/
-*.pyc
-
-# Generated datasets
-data/*.npz
-
-# Generated package metadata
+*.py[cod]
 *.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+
+# Testing and caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Generated datasets, model weights and experiment outputs
+data/*.npz
+results/*.npz
+
+# Logs and temporary files
+*.log
+.DS_Store
