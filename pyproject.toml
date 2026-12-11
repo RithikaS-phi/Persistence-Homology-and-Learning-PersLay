@@ -11,10 +11,9 @@ dependencies = [
     "gudhi>=3.13.0",
     "matplotlib>=3.11.2",
     "numpy>=2.4.6",
-    "nvidia-cudnn-cu12==9.3.0.75",
     "scikit-learn>=1.9.1",
     "scipy>=1.17.1",
-    "tensorflow[and-cuda]==2.21.0",
+    "tensorflow==2.21.0",
     "tqdm>=4.70.1",
     "perslay",
 ]
